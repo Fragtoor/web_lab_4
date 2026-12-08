@@ -5,7 +5,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ru.itmo.web.service.PointService;
 
 @Controller
@@ -41,13 +40,8 @@ public class PointController {
     @GetMapping("/check")
     public String checkPoint(@RequestParam(name = "x", required = false) String x,
                              @RequestParam(name = "y", required = false) String y,
-                             @RequestParam(name = "r", required = false) String r,
-                             RedirectAttributes redirectAttributes) {
-        try {
-            pointService.checkAndSave(x, y, r);
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("serverError", e.getMessage());
-        }
+                             @RequestParam(name = "r", required = false) String r) {
+        pointService.checkAndSave(x, y, r);
         return "redirect:/main";
     }
 }

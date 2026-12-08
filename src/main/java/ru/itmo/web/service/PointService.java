@@ -2,77 +2,48 @@ package ru.itmo.web.service;
 
 import org.springframework.stereotype.Service;
 import ru.itmo.web.model.PointResult;
+import ru.itmo.web.repository.PointRepository;
 
-import javax.servlet.ServletContext;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 @Service
 public class PointService {
 
-    private static final String RESULTS_ATTR = "results";
-    private static final String LAST_CLEARED_ATTR = "lastClearedAt";
     private static final double[] ALLOWED_R = {1.0, 1.5, 2.0, 2.5, 3.0};
 
-    private final ServletContext servletContext;
+    private final PointRepository pointRepository;
 
-    public PointService(ServletContext servletContext) {
-        this.servletContext = servletContext;
-    }
-
-    @SuppressWarnings("unchecked")
-    private List<PointResult> getOrCreateList() {
-        List<PointResult> list = (List<PointResult>) servletContext.getAttribute(RESULTS_ATTR);
-        if (list == null) {
-            list = new ArrayList<>();
-            servletContext.setAttribute(RESULTS_ATTR, list);
-        }
-        return list;
+    public PointService(PointRepository pointRepository) {
+        this.pointRepository = pointRepository;
     }
 
     public List<PointResult> getResults() {
-        synchronized (servletContext) {
-            return new ArrayList<>(getOrCreateList());
-        }
+        return pointRepository.findAll();
     }
 
     public int getTotalCount() {
-        synchronized (servletContext) {
-            return getOrCreateList().size();
-        }
+        return pointRepository.countAll();
     }
 
     public long getHitCount() {
-        synchronized (servletContext) {
-            return getOrCreateList().stream().filter(PointResult::isHit).count();
-        }
+        return pointRepository.countHits();
     }
 
     public long getMissCount() {
-        synchronized (servletContext) {
-            List<PointResult> list = getOrCreateList();
-            long hits = list.stream().filter(PointResult::isHit).count();
-            return list.size() - hits;
-        }
+        return pointRepository.countMisses();
     }
 
     public String getLastClearedAt() {
-        synchronized (servletContext) {
-            Object value = servletContext.getAttribute(LAST_CLEARED_ATTR);
-            return value != null ? value.toString() : null;
-        }
+        return pointRepository.getLastClearedAt();
     }
 
     public void clear() {
-        synchronized (servletContext) {
-            getOrCreateList().clear();
-            String nowStr = ZonedDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
-            servletContext.setAttribute(LAST_CLEARED_ATTR, nowStr);
-        }
+        String nowStr = ZonedDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
+        pointRepository.clear(nowStr);
     }
 
     public void checkAndSave(String xRaw, String yRaw, String rRaw) {
@@ -92,20 +63,22 @@ public class PointService {
         String nowStr = ZonedDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ISO_INSTANT);
 
         PointResult result = new PointResult(x, y, r, hit, nowStr, execTimeStr);
-        synchronized (servletContext) {
-            getOrCreateList().add(0, result);
-        }
+        pointRepository.save(result);
     }
 
     private double parseDouble(String raw) {
         if (raw == null || raw.trim().isEmpty()) {
             throw new IllegalArgumentException("Пустой параметр");
         }
-        double value = Double.parseDouble(raw.trim().replace(',', '.'));
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Некорректное число");
+        try {
+            double value = Double.parseDouble(raw.trim().replace(',', '.'));
+            if (!Double.isFinite(value)) {
+                throw new IllegalArgumentException("Некорректное число");
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Параметр должен быть числом");
         }
-        return value;
     }
 
     private boolean isValidR(double r) {
