@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика — Лабораторная работа 4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <table class="layout-table">
+        <tr>
+            <td id="header">
+                Сивков Александр Владимирович | P3216 | Вариант: 6784
+            </td>
+        </tr>
+        <tr>
+            <td class="content-cell stats-container">
+                <h2>Общая статистика загруженных точек</h2>
+
+                <table class="results-table stats-table">
+                    <tbody>
+                        <tr>
+                            <th>Всего точек</th>
+                            <td th:text="${total}">0</td>
+                        </tr>
+                        <tr>
+                            <th>Попаданий</th>
+                            <td style="color: green; font-weight: bold;" th:text="${hits}">0</td>
+                        </tr>
+                        <tr>
+                            <th>Промахов</th>
+                            <td style="color: red; font-weight: bold;" th:text="${misses}">0</td>
+                        </tr>
+                        <tr>
+                            <th>Дата последней очистки состояния</th>
+                            <td id="last-cleared"
+                                th:data-iso="${lastCleared}"
+                                th:text="${lastCleared != null ? lastCleared : 'Ещё не очищалось'}">
+                                Ещё не очищалось
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="actions-bar">
+                    <a class="nav-link" th:href="@{/main}">Перейти к проверке точек</a>
+                    <button type="button" id="openClearModalBtn" class="danger-btn">Очистить состояние</button>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div id="clearModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box">
+            <h3>Подтверждение очистки</h3>
+            <p>Вы действительно хотите удалить все сохранённые точки в системе?</p>
+            <div class="modal-actions">
+                <form th:action="@{/clear}" method="post" style="display: inline;">
+                    <button type="submit" class="danger-btn">Да, очистить</button>
+                </form>
+                <button type="button" id="cancelClearBtn" class="secondary-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/stats.js}"></script>
+</body>
+</html>

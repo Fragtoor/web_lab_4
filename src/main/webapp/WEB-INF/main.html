@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа 4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <table class="layout-table">
+        <tr>
+            <td id="header" colspan="2">
+                Сивков Александр Владимирович | P3216 | Вариант: 6784
+                <div style="margin-top: 10px;">
+                    <a class="nav-link" th:href="@{/}">← К статистике</a>
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td class="content-cell">
+                <canvas id="graphCanvas" width="400" height="400" style="display: block; margin: 0 auto; cursor: crosshair;"></canvas>
+                <div id="canvas-error" class="error" style="text-align: center; margin-top: 10px;">
+                    Невозможно определить координаты точки: сначала выберите радиус R!
+                </div>
+            </td>
+
+            <td class="content-cell">
+                <div th:if="${serverError}" class="error" style="display: block; margin-bottom: 10px;" th:text="${serverError}"></div>
+
+                <form id="pointForm" method="GET" th:action="@{/check}">
+                    <div>
+                        <strong>Изменение X:</strong>
+                        <br>
+                        <input type="hidden" id="x-val" name="x" value="">
+                        <input type="button" class="x-btn" value="-5" onclick="setX(-5, this)">
+                        <input type="button" class="x-btn" value="-4" onclick="setX(-4, this)">
+                        <input type="button" class="x-btn" value="-3" onclick="setX(-3, this)">
+                        <input type="button" class="x-btn" value="-2" onclick="setX(-2, this)">
+                        <input type="button" class="x-btn" value="-1" onclick="setX(-1, this)">
+                        <input type="button" class="x-btn" value="0" onclick="setX(0, this)">
+                        <input type="button" class="x-btn" value="1" onclick="setX(1, this)">
+                        <input type="button" class="x-btn" value="2" onclick="setX(2, this)">
+                        <input type="button" class="x-btn" value="3" onclick="setX(3, this)">
+                        <div id="x-error" class="error">Выберите значение X!</div>
+                    </div>
+                    <br>
+
+                    <div>
+                        <strong>Изменение Y (-5 ... 5):</strong>
+                        <br>
+                        <input type="text" id="y-val" name="y" placeholder="Введите Y (от -5 до 5)" autocomplete="off" maxlength="15">
+                        <div id="y-error" class="error">Введите корректное число в интервале (-5; 5)!</div>
+                    </div>
+                    <br>
+
+                    <div>
+                        <strong>Изменение R:</strong>
+                        <br>
+                        <label><input type="checkbox" name="r" value="1"> 1</label>
+                        <label><input type="checkbox" name="r" value="1.5"> 1.5</label>
+                        <label><input type="checkbox" name="r" value="2"> 2</label>
+                        <label><input type="checkbox" name="r" value="2.5"> 2.5</label>
+                        <label><input type="checkbox" name="r" value="3"> 3</label>
+                        <div id="r-error" class="error">Выберите значение радиуса R!</div>
+                    </div>
+                    <br>
+
+                    <button type="submit" style="width: 90%; margin: 2%;">Проверить точку</button>
+                </form>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2" class="content-cell">
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>X</th>
+                            <th>Y</th>
+                            <th>R</th>
+                            <th>Результат</th>
+                            <th>Текущее время</th>
+                            <th>Время выполнения</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body">
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <script th:inline="javascript">
+        const CONTEXT_PATH = /*[[@{/}]]*/ '/';
+        const SERVER_POINTS = /*[[${results}]]*/ [];
+    </script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

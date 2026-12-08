@@ -1,0 +1,9 @@
+target/
+wildfly-*/
+*.war
+*.ear
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store
